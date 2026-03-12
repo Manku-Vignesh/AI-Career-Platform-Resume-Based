@@ -4,7 +4,7 @@ from werkzeug.utils import secure_filename
 from resume_analyzer import extract_skills
 from resume_analyzer import analyze_resume
 from database import *
-from job_recommender import recommend_jobs
+from job_recommender import get_all_jobs_with_match, get_recommended_jobs
 
 app = Flask(__name__)
 app.secret_key = "career-platform-secret"
@@ -90,8 +90,7 @@ def dashboard():
 
         skills = result["skills"]
         ats_score = result["ats_score"]
-
-        jobs = recommend_jobs(skills)
+        jobs = get_recommended_jobs(skills)[:3]
 
     return render_template(
         "dashboard.html",
@@ -162,23 +161,15 @@ def analyze():
 
 @app.route("/jobs")
 def jobs():
-
     resume = get_last_resume(session["user_id"])
-
     if not resume:
         return redirect("/upload")
-
     skills = resume[3].split(",")
-
-    jobs = recommend_jobs(skills)
-
+    jobs = get_recommended_jobs(skills)
     return render_template("jobs.html", jobs=jobs)
-
+#------------------------ALL JOBS---------------------------
 @app.route("/explore_jobs")
 def explore_jobs():
-
-    if "user" not in session:
-        return redirect("/login")
 
     resume = get_last_resume(session["user_id"])
 
@@ -186,13 +177,13 @@ def explore_jobs():
 
     if resume:
         skills = resume[3].split(",")
-
-    jobs = recommend_jobs(skills)
+        jobs = get_all_jobs_with_match(skills)
 
     return render_template(
         "explore_jobs.html",
         jobs=jobs
     )
+
 @app.route("/logout")
 def logout():
     session.clear()
