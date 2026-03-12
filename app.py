@@ -86,11 +86,17 @@ def dashboard():
 
         path = resume[2]
 
-        result = analyze_resume(path)
+        if os.path.exists(path):
 
-        skills = result["skills"]
-        ats_score = result["ats_score"]
-        jobs = get_recommended_jobs(skills)[:3]
+            result = analyze_resume(path)
+
+            skills = result["skills"]
+            ats_score = result["ats_score"]
+
+            jobs = get_recommended_jobs(skills)
+
+        else:
+            resume = None
 
     return render_template(
         "dashboard.html",
@@ -111,13 +117,18 @@ def upload():
     if request.method == "POST":
 
         if "resume" not in request.files:
-            message = "Please select a resume file"
+            message = "Please select a resume file."
             return render_template("upload.html", message=message)
 
         file = request.files["resume"]
 
         if file.filename == "":
-            message = "Please choose a resume file"
+            message = "Please choose a file."
+            return render_template("upload.html", message=message)
+
+        # Validate file type
+        if not file.filename.lower().endswith(".pdf"):
+            message = "Only PDF files are allowed."
             return render_template("upload.html", message=message)
 
         filename = secure_filename(file.filename)
@@ -140,12 +151,22 @@ def upload():
 @app.route("/analyze")
 def analyze():
 
+    if "user" not in session:
+        return redirect("/login")
+
     resume = get_last_resume(session["user_id"])
 
     if not resume:
         return redirect("/upload")
 
     path = resume[2]
+
+    # Check if file exists
+    if not os.path.exists(path):
+        return render_template(
+            "upload.html",
+            message="Resume file not found. Please upload your resume again."
+        )
 
     result = analyze_resume(path)
 
