@@ -203,7 +203,7 @@ AI-Career-Platform
 ### Clone Repository
 
 ```
-git clone https://github.com/Manku-Vignesh/AI-Career-Platform.git
+https://github.com/Manku-Vignesh/AI-Career-Platform-Resume-Based.git
 ```
 
 ```
