@@ -1,6 +1,6 @@
 ---
 
-# AI Career Platform
+# AI Career System
 
 ### Intelligent Career Recommendation Platform Using Resume Analytics
 
